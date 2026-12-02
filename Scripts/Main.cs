@@ -6,6 +6,7 @@ namespace MiniGolf.Scripts;
 
 public partial class Main : Node2D
 {
+    private Settings.WindStrength windStrengthLevel;
     private Camera2D camera;
 
     private Ball ball;
@@ -118,15 +119,16 @@ public partial class Main : Node2D
                 _windApplied = true; // Lock it so it doesn't run again until reset
 
                 //TODO:DEBUG
-                var randomWindStrength = (Settings.WindStrength)RandRange(0, 4);
+                // var randomWindStrength = (Settings.WindStrength)RandRange(0, 4);
                 var randomDirection = (Settings.WindDirection)RandRange(0, 1);
 
-                var getRandomWindStrength = GetRandomWindStrength(randomWindStrength);
+                var getRandomWindStrength = GetRandomWindStrength(windStrengthLevel);
 
                 Settings.CurrentWindStrength = getRandomWindStrength;
                 Settings.CurrentWindDirection = Settings.GetWindDirection(randomDirection);
 
-                windLabel.Text = getRandomWindStrength.ToString();
+                windLabel.Text = windStrengthLevel.ToString();
+
                 if (getRandomWindStrength == 0)
                     windDirectionLabel.Text = Settings.Cross;
                 else
@@ -134,7 +136,7 @@ public partial class Main : Node2D
                         ? Settings.LeftArrow
                         : Settings.RightArrow;
 
-                Print($"{randomWindStrength} {randomDirection}");
+                Print($"{windStrengthLevel} {randomDirection}");
             }
         }
         else
@@ -148,14 +150,26 @@ public partial class Main : Node2D
     {
         base._EnterTree();
 
+        GetTree().Paused = false;
+
         Configuration.Load();
 
-        GetTree().Paused = false;
+        Settings.SetSFXMute(Configuration.SFXEnabled);
+        Settings.SetBGMMute(Configuration.BGMEnabled);
+
+        windStrengthLevel = System.Enum.IsDefined(
+            typeof(Settings.WindStrength),
+            Configuration.WindStrength
+        )
+            ? (Settings.WindStrength)Configuration.WindStrength
+            : Settings.WindStrength.None;
+
+        Print($"Main Here = BGM:{Configuration.BGMEnabled} SFX:{Configuration.SFXEnabled}");
 
         windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");
 
         windLabel = GetNode<Label>("CanvasLayer/Main/WindPanel/Panel/HBoxContainer/Count");
-        windLabel.Text = GetRandomWindStrength(Settings.WindStrength.Weak).ToString();
+        windLabel.Text = windStrengthLevel.ToString();
 
         windDirectionLabel = GetNode<RichTextLabel>(
             "CanvasLayer/Main/WindPanel/Panel/HBoxContainer/WindDirection"
