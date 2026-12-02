@@ -6,6 +6,8 @@
 [ext_resource type="Theme" uid="uid://bnhngmri4tfgr" path="res://Assets/Theme/kenneyUI-green.tres" id="4_o1ctr"]
 [ext_resource type="FontFile" uid="uid://bs47e1f40nt53" path="res://Assets/Theme/SpicyRice-Regular.ttf" id="5_u5f6y"]
 [ext_resource type="Theme" uid="uid://mbsg4xqnedxi" path="res://Assets/Theme/kenneyUI-red.tres" id="5_ydvg4"]
+[ext_resource type="AudioStream" uid="uid://cbq8124ptcyt2" path="res://Assets/SFX/accept.mp3" id="7_jpyan"]
+[ext_resource type="AudioStream" uid="uid://bo0i04t6cm4nx" path="res://Assets/SFX/discard.mp3" id="8_yp3pj"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a037c"]
 bg_color = Color(0.42352942, 0.42352942, 0.42352942, 1)
@@ -95,3 +97,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("5_ydvg4")
 text = "NO"
+
+[node name="Accept" type="AudioStreamPlayer" parent="." unique_id=48066201]
+stream = ExtResource("7_jpyan")
+volume_db = 0.5
+pitch_scale = 2.0
+bus = &"SFX"
+
+[node name="Discard" type="AudioStreamPlayer" parent="." unique_id=1218515001]
+stream = ExtResource("8_yp3pj")
+volume_db = 0.5
+pitch_scale = 2.0
+bus = &"SFX"

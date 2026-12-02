@@ -7,11 +7,15 @@ namespace MiniGolf.Scripts;
 
 public partial class OptionMenu : Control
 {
-    private bool sfxEnable,
+    private bool sfxEnabled,
         bgmEnabled;
 
+    private int windStrengthLevel;
+
     private AudioStreamPlayer clickSFX,
-        backSFX;
+        backSFX,
+        acceptSFX,
+        discardSFX;
 
     private OptionButton windStrength;
 
@@ -38,7 +42,7 @@ public partial class OptionMenu : Control
                 + $"Wind-Strength={Configuration.WindStrength}"
         );
 
-        sfxEnable = Configuration.SFXEnabled;
+        sfxEnabled = Configuration.SFXEnabled;
         bgmEnabled = Configuration.BGMEnabled;
 
         dialogCanvas = GetNode<CanvasLayer>("CanvasLayer");
@@ -46,6 +50,7 @@ public partial class OptionMenu : Control
 
         dialog = dialogCanvas.GetNode<Dialog>("Dialog");
         dialog.BackRequest += OnBackDialog;
+        dialog.SaveRequest += OnSaveRequest;
     }
 
     // Called when the node enters the scene tree for the first time.
@@ -53,6 +58,8 @@ public partial class OptionMenu : Control
     public override void _Ready()
     {
         clickSFX = GetNode<AudioStreamPlayer>("Click");
+        acceptSFX = GetNode<AudioStreamPlayer>("Accept");
+        discardSFX = GetNode<AudioStreamPlayer>("Discard");
         backSFX = GetNode<AudioStreamPlayer>("Back");
 
         var optionBtnContainer = GetNode<HBoxContainer>(
@@ -90,14 +97,25 @@ public partial class OptionMenu : Control
         );
 
         sfxLabel = sfxContainer.GetNode<Label>("BtnContainer/Label");
-        sfxLabel.Text = sfxEnable ? "YES" : "NO";
+        sfxLabel.Text = sfxEnabled ? "YES" : "NO";
+
         sfxBtn = sfxContainer.GetNode<CheckButton>("BtnContainer/CheckButton");
-        sfxBtn.ButtonPressed = sfxEnable;
+        sfxBtn.ButtonPressed = sfxEnabled;
         sfxBtn.Pressed += () =>
         {
             sfxLabel.Text = sfxBtn.ButtonPressed ? "YES" : "NO";
-            sfxEnable = sfxBtn.ButtonPressed is true; //Strongly Aggreed
-            Configuration.SetSFX(sfxEnable);
+            sfxEnabled = sfxBtn.ButtonPressed is true; //Strongly Aggreed
+
+            if (sfxEnabled)
+            {
+                discardSFX.Stop();
+                acceptSFX.Play();
+            }
+            else
+            {
+                acceptSFX.Stop();
+                discardSFX.Play();
+            }
         };
 
         var bgmContainer = GetNode<HBoxContainer>(
@@ -106,12 +124,24 @@ public partial class OptionMenu : Control
 
         bgmLabel = bgmContainer.GetNode<Label>("BtnContainer/Label");
         bgmLabel.Text = bgmEnabled ? "YES" : "NO";
+
         bgmBtn = bgmContainer.GetNode<CheckButton>("BtnContainer/CheckButton");
+        bgmBtn.ButtonPressed = bgmEnabled;
         bgmBtn.Pressed += () =>
         {
             bgmLabel.Text = bgmBtn.ButtonPressed ? "YES" : "NO";
             bgmEnabled = bgmBtn.ButtonPressed is true; //Strongly Aggreed
-            Configuration.SetSFX(bgmEnabled);
+
+            if (bgmEnabled)
+            {
+                discardSFX.Stop();
+                acceptSFX.Play();
+            }
+            else
+            {
+                acceptSFX.Stop();
+                discardSFX.Play();
+            }
         };
 
         windStrength.Selected = Configuration.WindStrength;
@@ -133,6 +163,29 @@ public partial class OptionMenu : Control
         backSFX.Play();
     }
 
+    private async void OnSaveRequest()
+    {
+        try
+        {
+            Configuration.SetSFX(sfxEnabled);
+            Configuration.SetBGM(bgmEnabled);
+            Configuration.SetWindStrength(windStrengthLevel);
+
+            bool saved = Configuration.SaveSettings();
+            if (!saved)
+                _ = new Exception("Settings failed to save....!!!");
+
+            clickSFX.Play(); // play BEFORE scene change
+
+            await SceneManager.ChangeScene("res://Scenes/Menu/Menu.tscn");
+        }
+        catch (Exception ex)
+        {
+            PrintErr("Error " + ex.Message);
+            PushError(ex.Source ?? "unknown");
+        }
+    }
+
     private void HandleSave()
     {
         dialogCanvas.Visible = true;
@@ -141,7 +194,8 @@ public partial class OptionMenu : Control
 
     private void OnWindSelection(long index)
     {
+        acceptSFX.Play();
         Print($"index {index} + item-name {windStrength.GetItemText((int)index)}");
-        Configuration.SetWindStrength((int)index);
+        windStrengthLevel = (int)index;
     }
 }

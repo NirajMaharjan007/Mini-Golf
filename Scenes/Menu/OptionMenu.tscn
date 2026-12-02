@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://cclgflj7ofhot" path="res://Scenes/Extra/Dialog.tscn" id="7_f47xe"]
 [ext_resource type="AudioStream" uid="uid://di6bt83o6sfeb" path="res://Assets/SFX/click.mp3" id="8_0we7m"]
 [ext_resource type="AudioStream" uid="uid://dr3y8m57alewa" path="res://Assets/SFX/cancel.mp3" id="9_mbwfw"]
+[ext_resource type="AudioStream" uid="uid://cbq8124ptcyt2" path="res://Assets/SFX/accept.mp3" id="9_wvcpn"]
+[ext_resource type="AudioStream" uid="uid://bo0i04t6cm4nx" path="res://Assets/SFX/discard.mp3" id="10_qvtbl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1rgy2"]
 bg_color = Color(0.21230483, 0.2123048, 0.21230495, 1)
@@ -198,6 +200,18 @@ grow_vertical = 2
 
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=416374294]
 stream = ExtResource("8_0we7m")
+volume_db = 0.5
+pitch_scale = 2.0
+bus = &"SFX"
+
+[node name="Accept" type="AudioStreamPlayer" parent="." unique_id=886300035]
+stream = ExtResource("9_wvcpn")
+volume_db = 0.5
+pitch_scale = 2.0
+bus = &"SFX"
+
+[node name="Discard" type="AudioStreamPlayer" parent="." unique_id=223435829]
+stream = ExtResource("10_qvtbl")
 volume_db = 0.5
 pitch_scale = 2.0
 bus = &"SFX"
