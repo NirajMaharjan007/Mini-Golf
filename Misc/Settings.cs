@@ -5,10 +5,8 @@ public static class Settings
     public enum WindStrength
     {
         None,
-        VeryWeak,
         Weak,
         Strong,
-        VeryStrong,
     }
 
     public enum WindDirection
@@ -27,10 +25,8 @@ public static class Settings
         return strength switch
         {
             WindStrength.None => 0.00f,
-            WindStrength.VeryWeak => (float)Godot.GD.RandRange(0.05f, 0.09f),
-            WindStrength.Weak => (float)Godot.GD.RandRange(0.10f, 0.24f),
-            WindStrength.Strong => (float)Godot.GD.RandRange(0.25f, 0.45f),
-            WindStrength.VeryStrong => (float)Godot.GD.RandRange(0.5f, 1.20f),
+            WindStrength.Weak => (float)Godot.GD.RandRange(0.05f, 0.30f),
+            WindStrength.Strong => (float)Godot.GD.RandRange(0.25f, 1.00f),
             _ => 0.00f,
         };
     }
@@ -50,15 +46,35 @@ public static class Settings
         return strength switch
         {
             WindStrength.None => "None",
-            WindStrength.VeryWeak or WindStrength.Weak => "Weak",
-            WindStrength.Strong or WindStrength.VeryStrong => "Strong",
+            WindStrength.Weak => "Weak",
+            WindStrength.Strong => "Strong",
             _ => "N/A",
         };
     }
 
-    public static bool SfxEnabled { get; set; }
+    public static void SetSFXMute(bool value)
+    {
+        int busIdx = Godot.AudioServer.GetBusIndex("SFX");
+        if (busIdx == -1)
+        {
+            Godot.GD.PushError("SFX bus not found in default_bus_layout.tres");
+            return;
+        }
 
-    public static bool BGMEnabled { get; set; }
+        Godot.AudioServer.SetBusMute(busIdx, !value);
+    }
+
+    public static void SetBGMMute(bool value)
+    {
+        int busIdx = Godot.AudioServer.GetBusIndex("BGM");
+        if (busIdx == -1)
+        {
+            Godot.GD.PushError("SFX bus not found in default_bus_layout.tres");
+            return;
+        }
+
+        Godot.AudioServer.SetBusMute(busIdx, !value);
+    }
 
     public static float CurrentWindDirection { set; get; }
 
