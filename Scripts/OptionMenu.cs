@@ -35,7 +35,12 @@ public partial class OptionMenu : Control
     {
         base._EnterTree();
 
+        GetTree().Paused = false;
+
         Configuration.Load();
+
+        Settings.SetSFXMute(Configuration.SFXEnabled);
+        Settings.SetBGMMute(Configuration.BGMEnabled);
 
         Print(
             $"Option BGM={Configuration.BGMEnabled} + SFX={Configuration.SFXEnabled} + "
@@ -76,17 +81,10 @@ public partial class OptionMenu : Control
             "Panel/PanelContainer/InnerContainer/MainContainer/WindContainer/OptionButton"
         );
 
-        var addedLabels = new System.Collections.Generic.HashSet<string>();
-
-        foreach (
-            Settings.WindStrength strength in System.Enum.GetValues(typeof(Settings.WindStrength))
-        )
+        foreach (Settings.WindStrength strength in Enum.GetValues(typeof(Settings.WindStrength)))
         {
             // Use your existing switch statement to get the label
             string label = Settings.GetWindStrengthText(strength);
-
-            if (!addedLabels.Add(label)) // Add returns false if it already exists
-                continue;
 
             // Add item: Label on screen, Enum int value as the ID
             windStrength.AddItem(label, (int)strength);

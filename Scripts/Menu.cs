@@ -20,6 +20,11 @@ public partial class Menu : Control
 
         Configuration.Load();
 
+        Settings.SetSFXMute(Configuration.SFXEnabled);
+        Settings.SetBGMMute(Configuration.BGMEnabled);
+
+        Print($"Menu Here = BGM:{Configuration.BGMEnabled} SFX:{Configuration.SFXEnabled}");
+
         Print($"Loader {Configuration.DebugValueString}");
     }
 
