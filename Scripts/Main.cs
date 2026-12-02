@@ -148,6 +148,8 @@ public partial class Main : Node2D
     {
         base._EnterTree();
 
+        Configuration.Load();
+
         GetTree().Paused = false;
 
         windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");

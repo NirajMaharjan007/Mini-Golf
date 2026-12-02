@@ -33,6 +33,18 @@ public static class Configuration
         }
     }
 
+    public static void SetSFX(bool value) => config.SetValue("Audio", "SFX", value);
+
+    public static void SetBGM(bool value) => config.SetValue("Audio", "BGM", value);
+
+    public static void SetWindStrength(int value) =>
+        config.SetValue("Gameplay", "Wind_Strength", value);
+
+    public static bool SFXEnabled => (bool)config.GetValue("Audio", "SFX");
+    public static bool BGMEnabled => (bool)config.GetValue("Audio", "BGM");
+
+    public static int WindStrength => (int)config.GetValue("Gameplay", "Wind_Strength");
+
     public static string DebugValueString
     {
         get
