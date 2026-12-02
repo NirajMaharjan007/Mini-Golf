@@ -62,4 +62,15 @@ public static class Configuration
             return "BLANK";
         }
     }
+
+    public static bool SaveSettings()
+    {
+        Error err = config.Save("user://settings.cfg");
+        if (err != Error.Ok)
+        {
+            GD.PushError($"Failed to save settings: {err}");
+            return false;
+        }
+        return true;
+    }
 }
