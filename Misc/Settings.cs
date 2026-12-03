@@ -7,6 +7,7 @@ public static class Settings
         None,
         Weak,
         Strong,
+        Random,
     }
 
     public enum WindDirection
@@ -24,6 +25,7 @@ public static class Settings
     {
         return strength switch
         {
+            WindStrength.Random => -1.00f,
             WindStrength.None => 0.00f,
             WindStrength.Weak => (float)Godot.GD.RandRange(0.05f, 0.30f),
             WindStrength.Strong => (float)Godot.GD.RandRange(0.25f, 1.00f),
@@ -48,8 +50,21 @@ public static class Settings
             WindStrength.None => "None",
             WindStrength.Weak => "Weak",
             WindStrength.Strong => "Strong",
+            WindStrength.Random => "Random",
             _ => "N/A",
         };
+    }
+
+    public static (float Value, WindStrength Level) RollWind(WindStrength setting)
+    {
+        var level =
+            setting == WindStrength.Random
+                ? new[] { WindStrength.None, WindStrength.Weak, WindStrength.Strong }[
+                    Godot.GD.RandRange(0, 2)
+                ]
+                : setting;
+
+        return (GetWindStrength(level), level);
     }
 
     public static void SetSFXMute(bool value)
