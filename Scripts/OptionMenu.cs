@@ -81,7 +81,7 @@ public partial class OptionMenu : Control
             "Panel/PanelContainer/InnerContainer/MainContainer/WindContainer/OptionButton"
         );
 
-        foreach (Settings.WindStrength strength in Enum.GetValues(typeof(Settings.WindStrength)))
+        foreach (var strength in Enum.GetValues<Settings.WindStrength>())
         {
             // Use your existing switch statement to get the label
             string label = Settings.GetWindStrengthText(strength);

@@ -75,13 +75,6 @@ public partial class Main : Node2D
         }
     }
 
-    private static float GetRandomWindStrength(Settings.WindStrength strength)
-    {
-        var result = System.Math.Round(Settings.GetWindStrength(strength), 2);
-
-        return (float)result;
-    }
-
     private async void HandleReset()
     {
         try
@@ -119,24 +112,30 @@ public partial class Main : Node2D
                 _windApplied = true; // Lock it so it doesn't run again until reset
 
                 //TODO:DEBUG
-                // var randomWindStrength = (Settings.WindStrength)RandRange(0, 4);
-                var randomDirection = (Settings.WindDirection)RandRange(0, 1);
 
-                var getRandomWindStrength = GetRandomWindStrength(windStrengthLevel);
+                var direction = (Settings.WindDirection)RandRange(0, 1);
 
-                Settings.CurrentWindStrength = getRandomWindStrength;
-                Settings.CurrentWindDirection = Settings.GetWindDirection(randomDirection);
+                var flag = (Settings.WindStrength)RandRange(0, 2);
 
-                windLabel.Text = windStrengthLevel.ToString();
+                var strength =
+                    windStrengthLevel == Settings.WindStrength.Random
+                        ? Settings.GetWindStrength(flag)
+                        : Settings.GetWindStrength(windStrengthLevel);
 
-                if (getRandomWindStrength == 0)
-                    windDirectionLabel.Text = Settings.Cross;
-                else
-                    windDirectionLabel.Text = randomDirection.Equals(Settings.WindDirection.Left)
-                        ? Settings.LeftArrow
-                        : Settings.RightArrow;
+                Settings.CurrentWindStrength = strength;
+                Settings.CurrentWindDirection = Settings.GetWindDirection(direction);
 
-                Print($"{windStrengthLevel} {randomDirection}");
+                windLabel.Text =
+                    windStrengthLevel == Settings.WindStrength.Random
+                        ? windLabel.Text = Settings.GetWindStrengthText(flag)
+                        : windLabel.Text = Settings.GetWindStrengthText(windStrengthLevel);
+
+                windDirectionLabel.Text =
+                    strength == 0 ? Settings.Cross
+                    : direction == Settings.WindDirection.Left ? Settings.LeftArrow
+                    : Settings.RightArrow;
+
+                Print($"WIND {windStrengthLevel} {strength} directions: {direction}");
             }
         }
         else
@@ -169,7 +168,7 @@ public partial class Main : Node2D
         windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");
 
         windLabel = GetNode<Label>("CanvasLayer/Main/WindPanel/Panel/HBoxContainer/Count");
-        windLabel.Text = windStrengthLevel.ToString();
+        windLabel.Text = Settings.GetWindStrengthText(windStrengthLevel);
 
         windDirectionLabel = GetNode<RichTextLabel>(
             "CanvasLayer/Main/WindPanel/Panel/HBoxContainer/WindDirection"
