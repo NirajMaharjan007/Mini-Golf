@@ -25,8 +25,6 @@ public partial class Main : Node2D
 
     private AudioStreamPlayer2D windSFX;
 
-    private float _targetDb = 0f;
-
     private bool _windApplied = false;
 
     public override void _EnterTree()
@@ -64,7 +62,6 @@ public partial class Main : Node2D
         windDirectionLabel.Text = Settings.LeftArrow;
 
         windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");
-        windSFX.VolumeDb = _targetDb;
         windSFX.Finished += OnWindFinished; // loop safety net
 
         if (!windSFX.Playing)
@@ -171,10 +168,9 @@ public partial class Main : Node2D
                     : direction == Settings.WindDirection.Left ? Settings.LeftArrow
                     : Settings.RightArrow;
 
-                _targetDb = WindToDb((float)strength);
-                windSFX.Attenuation = _targetDb;
+                windSFX.Attenuation = WindToAttenuation((float)strength);
 
-                Print($"_targetDb {_targetDb} + Attenuation {windSFX.Attenuation}");
+                Print($" Attenuation {windSFX.Attenuation}");
             }
         }
         else
@@ -205,7 +201,7 @@ public partial class Main : Node2D
 
     private void OnWindFinished() => windSFX.Play();
 
-    private static float WindToDb(float strength)
+    private static float WindToAttenuation(float strength)
     {
         float silentDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.Silent];
         float minDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.MinWind];
