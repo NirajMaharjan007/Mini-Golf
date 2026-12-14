@@ -25,12 +25,50 @@ public partial class Main : Node2D
 
     private AudioStreamPlayer2D windSFX;
 
+    private float _targetDb = 0f;
+
     private bool _windApplied = false;
+
+    public override void _EnterTree()
+    {
+        base._EnterTree();
+
+        GetTree().Paused = false;
+
+        Configuration.Load();
+
+        Settings.SetSFXMute(Configuration.SFXEnabled);
+        Settings.SetBGMMute(Configuration.BGMEnabled);
+
+        windStrengthLevel = System.Enum.IsDefined(
+            typeof(Settings.WindStrength),
+            Configuration.WindStrength
+        )
+            ? (Settings.WindStrength)Configuration.WindStrength
+            : Settings.WindStrength.None;
+
+        Print($"Main Here = BGM:{Configuration.BGMEnabled} SFX:{Configuration.SFXEnabled}");
+    }
 
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
         base._Ready();
+
+        windLabel = GetNode<Label>("CanvasLayer/Main/WindPanel/Panel/HBoxContainer/Count");
+        windLabel.Text = Settings.GetWindStrengthText(windStrengthLevel);
+
+        windDirectionLabel = GetNode<RichTextLabel>(
+            "CanvasLayer/Main/WindPanel/Panel/HBoxContainer/WindDirection"
+        );
+        windDirectionLabel.Text = Settings.LeftArrow;
+
+        windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");
+        windSFX.VolumeDb = _targetDb;
+        windSFX.Finished += OnWindFinished; // loop safety net
+
+        if (!windSFX.Playing)
+            windSFX.Play();
 
         ball = GetNode<Ball>("Ball");
         ball.IsStop = true;
@@ -103,8 +141,6 @@ public partial class Main : Node2D
     {
         count.Text = ball.Counter.ToString();
 
-        Print("IsStop " + ball.IsStop);
-
         if (ball.IsStop)
         {
             if (!_windApplied)
@@ -135,7 +171,10 @@ public partial class Main : Node2D
                     : direction == Settings.WindDirection.Left ? Settings.LeftArrow
                     : Settings.RightArrow;
 
-                Print($"WIND {windStrengthLevel} {strength} directions: {direction}");
+                _targetDb = WindToDb((float)strength);
+                windSFX.Attenuation = _targetDb;
+
+                Print($"_targetDb {_targetDb} + Attenuation {windSFX.Attenuation}");
             }
         }
         else
@@ -143,37 +182,6 @@ public partial class Main : Node2D
             // Reset the flag when the ball is moving, so it can trigger again next time it stops
             _windApplied = false;
         }
-    }
-
-    public override void _EnterTree()
-    {
-        base._EnterTree();
-
-        GetTree().Paused = false;
-
-        Configuration.Load();
-
-        Settings.SetSFXMute(Configuration.SFXEnabled);
-        Settings.SetBGMMute(Configuration.BGMEnabled);
-
-        windStrengthLevel = System.Enum.IsDefined(
-            typeof(Settings.WindStrength),
-            Configuration.WindStrength
-        )
-            ? (Settings.WindStrength)Configuration.WindStrength
-            : Settings.WindStrength.None;
-
-        Print($"Main Here = BGM:{Configuration.BGMEnabled} SFX:{Configuration.SFXEnabled}");
-
-        windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");
-
-        windLabel = GetNode<Label>("CanvasLayer/Main/WindPanel/Panel/HBoxContainer/Count");
-        windLabel.Text = Settings.GetWindStrengthText(windStrengthLevel);
-
-        windDirectionLabel = GetNode<RichTextLabel>(
-            "CanvasLayer/Main/WindPanel/Panel/HBoxContainer/WindDirection"
-        );
-        windDirectionLabel.Text = Settings.LeftArrow;
     }
 
     public override void _ExitTree()
@@ -184,6 +192,7 @@ public partial class Main : Node2D
         {
             resetBtn.Pressed -= HandleReset;
             pauseBtn.Pressed -= HandlePause;
+            windSFX.Finished -= OnWindFinished;
 
             QueueFree();
         }
@@ -192,5 +201,19 @@ public partial class Main : Node2D
             PrintErr($"Error: {ex.Message}\nCause: {ex.Source}");
             System.Environment.Exit(1);
         }
+    }
+
+    private void OnWindFinished() => windSFX.Play();
+
+    private static float WindToDb(float strength)
+    {
+        float silentDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.Silent];
+        float minDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.MinWind];
+        float maxDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.MaxWind];
+        float maxStr = 1.00f;
+
+        float t = maxStr > 0f ? Mathf.Clamp(Mathf.Abs(strength) / maxStr, 0f, 1f) : 0f;
+
+        return t <= 0f ? silentDb : Mathf.Lerp(minDb, maxDb, t);
     }
 }

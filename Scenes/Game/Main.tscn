@@ -37,8 +37,11 @@ position_smoothing_enabled = true
 
 [node name="WindSFX" type="AudioStreamPlayer2D" parent="." unique_id=675545879]
 stream = ExtResource("4_m5og4")
+volume_db = 8.0
 autoplay = true
 bus = &"SFX"
+playback_type = 1
+parameters/looping = true
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=799737755]
 
