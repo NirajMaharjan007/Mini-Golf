@@ -19,11 +19,14 @@ public partial class Main : Node2D
     private Button pauseBtn,
         resetBtn;
 
-    private CanvasLayer pauseCanvas;
+    private CanvasLayer pauseCanvas,
+        readyCanvas;
 
     private Pause pause;
 
     private AudioStreamPlayer2D windSFX;
+
+    private RichTextLabel readyShotLabel;
 
     private bool _windApplied = false;
 
@@ -80,6 +83,10 @@ public partial class Main : Node2D
 
         Print("this is a limit " + camera.LimitBottom);
 
+        readyCanvas = GetNode<CanvasLayer>("ReadyCanvas");
+
+        readyShotLabel = readyCanvas.GetNode<RichTextLabel>("RichTextLabel");
+
         pauseCanvas = GetNode<CanvasLayer>("PauseCanvas");
 
         pause = pauseCanvas.GetNode<Pause>("Pause");
@@ -90,6 +97,8 @@ public partial class Main : Node2D
 
         resetBtn = GetNode<Button>("CanvasLayer/Main/HBoxContainer/Reset");
         resetBtn.Pressed += HandleReset;
+
+        UpdateBallLabelPosition();
     }
 
     public override void _Input(InputEvent @event)
@@ -137,6 +146,8 @@ public partial class Main : Node2D
     public override void _Process(double delta)
     {
         count.Text = ball.Counter.ToString();
+
+        UpdateBallLabelPosition();
 
         if (ball.IsStop)
         {
@@ -200,6 +211,23 @@ public partial class Main : Node2D
     }
 
     private void OnWindFinished() => windSFX.Play();
+
+    private void UpdateBallLabelPosition()
+    {
+        if (readyShotLabel is null || ball is null)
+            return;
+
+        readyCanvas.Visible = ball.IsStop;
+
+        if (!ball.IsStop)
+            return;
+
+        Vector2 ballScreen = ball.GetGlobalTransformWithCanvas().Origin;
+        Vector2 labelSize = readyShotLabel.Size;
+        Vector2 offset = new(-labelSize.X * 0.5f, -labelSize.Y - 8.00f);
+
+        readyShotLabel.GlobalPosition = ballScreen + offset;
+    }
 
     private static float WindToAttenuation(float strength)
     {
