@@ -16,6 +16,25 @@ public static class Settings
         Right,
     }
 
+    public enum WindAttenuationKey
+    {
+        Normal,
+        Silent,
+        MinWind,
+        MaxWind,
+    }
+
+    public static readonly System.Collections.Generic.Dictionary<
+        WindAttenuationKey,
+        float
+    > WindAttenuationDict = new()
+    {
+        { WindAttenuationKey.Normal, 1.00f },
+        { WindAttenuationKey.Silent, 20.00f },
+        { WindAttenuationKey.MinWind, 6.72f },
+        { WindAttenuationKey.MaxWind, 0.196f },
+    };
+
     // only for rich Text Label
     public const string RightArrow = "[b]\U0001F87A[/b]",
         LeftArrow = "[b]\U0001F878[/b]",
