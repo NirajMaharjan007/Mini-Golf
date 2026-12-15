@@ -149,6 +149,8 @@ public partial class Main : Node2D
 
         UpdateBallLabelPosition();
 
+        Print("Audio " + (windSFX.GetPlaybackPosition() == 14.00f));
+
         if (ball.IsStop)
         {
             if (!_windApplied)
@@ -191,6 +193,11 @@ public partial class Main : Node2D
         }
     }
 
+    private void OnWindFinished()
+    {
+        windSFX.Play();
+    }
+
     public override void _ExitTree()
     {
         base._ExitTree();
@@ -209,8 +216,6 @@ public partial class Main : Node2D
             System.Environment.Exit(1);
         }
     }
-
-    private void OnWindFinished() => windSFX.Play();
 
     private void UpdateBallLabelPosition()
     {
