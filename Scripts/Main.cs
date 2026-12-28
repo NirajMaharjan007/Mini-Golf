@@ -24,11 +24,20 @@ public partial class Main : Node2D
 
     private Pause pause;
 
-    private AudioStreamPlayer2D windSFX;
+    private AudioStreamPlayer2D windSFX,
+        windSFX2;
 
     private RichTextLabel readyShotLabel;
 
     private bool _windApplied = false;
+
+    private const float LoopStart = 1.15f,
+        LoopEnd = 16.66f,
+        CrossTime = 0.56f, // loop crossfade
+        FadeTime = 0.80f; // wind fade in/out
+
+    private float _master = 0f;
+    private float _cross = 1f; // 1 = crossfade finished
 
     public override void _EnterTree()
     {
@@ -66,6 +75,8 @@ public partial class Main : Node2D
 
         windSFX = GetNode<AudioStreamPlayer2D>("WindSFX");
         windSFX.Finished += OnWindFinished; // loop safety net
+
+        windSFX2 = GetNode<AudioStreamPlayer2D>("WindSFX2");
 
         if (!windSFX.Playing)
             windSFX.Play();
@@ -149,7 +160,10 @@ public partial class Main : Node2D
 
         UpdateBallLabelPosition();
 
-        Print("Audio " + (windSFX.GetPlaybackPosition() == 14.00f));
+        CheckWindSFX(delta);
+
+        Print($"Audio {windSFX.GetPlaybackPosition()}\t{windSFX.VolumeDb}");
+        Print($"Audio2 {windSFX2.GetPlaybackPosition()}\t{windSFX2.VolumeDb}");
 
         if (ball.IsStop)
         {
@@ -181,7 +195,7 @@ public partial class Main : Node2D
                     : direction == Settings.WindDirection.Left ? Settings.LeftArrow
                     : Settings.RightArrow;
 
-                windSFX.Attenuation = WindToAttenuation((float)strength);
+                // windSFX.Attenuation = WindToAttenuation((float)strength);
 
                 Print($" Attenuation {windSFX.Attenuation}");
             }
@@ -196,6 +210,60 @@ public partial class Main : Node2D
     private void OnWindFinished()
     {
         windSFX.Play();
+    }
+
+    private void CheckWindSFX(double delta)
+    {
+        /*  if (windSFX.Playing && windSFX.GetPlaybackPosition() >= 11.500f)
+         {
+             windSFX.Play(2.55f);
+         }
+         if (Settings.CurrentWindStrength <= 0)
+         {
+             windSFX.Seek(12.55f);
+             windSFX.Playing = false;
+             windSFX.Seek(0.00f);
+         } */
+
+        float dt = (float)delta;
+        float target =
+            Settings.CurrentWindStrength > 0
+                ? Settings.CurrentWindStrength > 0.32f
+                    ? 1.64f
+                    : 0.56f
+                : 0f;
+
+        _master = Mathf.MoveToward(_master, target, dt / FadeTime);
+
+        if (_master <= 0f)
+        {
+            windSFX.Stop();
+            windSFX2.Stop();
+            _cross = 1f;
+            return;
+        }
+
+        if (!windSFX.Playing)
+        {
+            windSFX.Play(0f);
+        }
+        else if (_cross >= 1f && windSFX.GetPlaybackPosition() >= LoopEnd - CrossTime)
+        {
+            // Swap so windSFX is always the incoming player
+            (windSFX, windSFX2) = (windSFX2, windSFX);
+            windSFX.Play(LoopStart);
+            _cross = 0f;
+        }
+
+        _cross = Mathf.MoveToward(_cross, 1f, dt / CrossTime);
+        if (_cross >= 1f)
+            windSFX2.Stop();
+
+        // Equal-power curve avoids a volume dip mid-crossfade
+        var linear = Mathf.Sin(_cross * Mathf.Pi / 2f) * _master;
+
+        windSFX.VolumeDb = Mathf.LinearToDb(Mathf.Max(linear, 0.002f));
+        windSFX2.VolumeDb = Mathf.LinearToDb(Mathf.Max(linear, 0.002f));
     }
 
     public override void _ExitTree()
@@ -232,17 +300,5 @@ public partial class Main : Node2D
         Vector2 offset = new(-labelSize.X * 0.5f, -labelSize.Y - 8.00f);
 
         readyShotLabel.GlobalPosition = ballScreen + offset;
-    }
-
-    private static float WindToAttenuation(float strength)
-    {
-        float silentDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.Silent];
-        float minDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.MinWind];
-        float maxDb = Settings.WindAttenuationDict[Settings.WindAttenuationKey.MaxWind];
-        float maxStr = 1.00f;
-
-        float t = maxStr > 0f ? Mathf.Clamp(Mathf.Abs(strength) / maxStr, 0f, 1f) : 0f;
-
-        return t <= 0f ? silentDb : Mathf.Lerp(minDb, maxDb, t);
     }
 }
